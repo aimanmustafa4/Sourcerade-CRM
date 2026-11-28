@@ -8,8 +8,8 @@ export function PublicRoute({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <Spinner size="lg" className="text-blue-600" />
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)]">
+        <Spinner size="lg" className="text-[#8B5CF6]" />
       </div>
     )
   }

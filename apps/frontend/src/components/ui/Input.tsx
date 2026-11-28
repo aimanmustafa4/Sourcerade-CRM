@@ -16,7 +16,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold text-slate-700 uppercase tracking-wider"
+            className="block text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider"
           >
             {label}
           </label>
@@ -27,21 +27,21 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-error` : undefined}
           className={cn(
-            'w-full px-3 py-2 text-sm rounded-lg border bg-white text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:bg-slate-50',
+            'w-full px-3 py-2 text-sm rounded-lg border bg-[var(--bg-surface)] text-[var(--text-main)] placeholder:text-[var(--text-muted)] transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:opacity-50 disabled:bg-[var(--bg-subtle)]',
             error
-              ? 'border-red-500 focus:border-red-500 focus:ring-red-400'
-              : 'border-slate-300 focus:border-blue-500 focus:ring-blue-400',
+              ? 'border-red-500 focus:border-red-500 focus:ring-red-400/40'
+              : 'border-[var(--border-strong)] focus:border-[#8B5CF6] focus:ring-[#8B5CF6]/25',
             className
           )}
           {...props}
         />
         {error && (
-          <p id={`${inputId}-error`} className="text-xs text-red-600 font-medium">
+          <p id={`${inputId}-error`} className="text-xs text-red-500 font-medium">
             {error}
           </p>
         )}
         {!error && helperText && (
-          <p className="text-xs text-slate-500">{helperText}</p>
+          <p className="text-xs text-[var(--text-muted)]">{helperText}</p>
         )}
       </div>
     )
@@ -49,4 +49,3 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 )
 
 Input.displayName = 'Input'
-

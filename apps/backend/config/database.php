@@ -99,6 +99,20 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        'pgsql_testing' => [
+            'driver' => 'pgsql',
+            'host' => env('PGSQL_TEST_HOST', env('DB_HOST', 'postgres')),
+            'port' => env('PGSQL_TEST_PORT', env('DB_PORT', '5432')),
+            'database' => env('PGSQL_TEST_DATABASE', env('DB_DATABASE', 'sourcerade_crm')),
+            'username' => env('PGSQL_TEST_USERNAME', env('DB_USERNAME', 'sourcerade_user')),
+            'password' => env('PGSQL_TEST_PASSWORD', env('DB_PASSWORD', 'sourcerade_db_secret')),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

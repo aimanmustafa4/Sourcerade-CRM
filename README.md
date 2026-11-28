@@ -51,10 +51,15 @@ Once running, access the services:
 - **PostgreSQL Database:** `localhost:5433` (User: `thinkcode_user`, Password: `thinkcode_db_secret`, DB: `thinkcode`)
 - **Redis Broker:** `localhost:6379` (Password: `thinkcode_redis_secret`)
 
-### Default Developer Account
-- **Email:** `admin@thinkcode.dev`
-- **Password:** `password`
-*(Or use the "Fill Demo Credentials" button on the login screen).*
+### Default Developer Accounts (local / testing only)
+- **Admin:** `shahzad@sourcerade.test` / `password`
+- **Operator:** `aiman@sourcerade.test` / `password`
+
+### Running PostgreSQL Schema Tests
+Schema constraint and seeder tests (`SchemaConstraintsTest`, `DatabaseSeederTest`) use the `pgsql_testing` connection (configured in `apps/backend/config/database.php`) against PostgreSQL 17:
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml exec backend php artisan test
+```
 
 ---
 

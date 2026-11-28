@@ -1,334 +1,240 @@
-import { useState } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import {
-  Activity,
-  CheckCircle2,
-  Database,
-  ListTodo,
-  PlayCircle,
-  RefreshCw,
-  Server,
-  Shield,
-  Zap,
+  Activity as ActivityIcon,
+  ArrowRight,
+  BarChart3,
+  Clock,
+  FileText,
+  Mail,
+  Megaphone,
+  Plus,
+  UserCheck,
+  Users,
 } from 'lucide-react'
 import { useAuth } from '../features/auth/useAuth'
-import { apiClient, ApiError } from '../lib/api/client'
-import type { HealthStatus, DemoTask } from '../types/api'
-import { Navbar } from '../components/shared/Navbar'
+import { apiClient } from '../lib/api/client'
+import type { HealthStatus } from '../types/api'
+import { LEAD_STAGES } from '../types/crm'
+import { PageContainer } from '../components/layout/PageContainer'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
-import { Alert } from '../components/ui/Alert'
-import { Spinner } from '../components/ui/Spinner'
+import { BackendPendingBanner } from '../components/shared/BackendPendingBanner'
 
 export function DashboardPage() {
   const { user } = useAuth()
-  const [queueMessage, setQueueMessage] = useState<string | null>(null)
-  const [adminCheckResult, setAdminCheckResult] = useState<{
-    success: boolean
-    message: string
-  } | null>(null)
 
-  // System Health Query
-  const {
-    data: health,
-    isLoading: healthLoading,
-    refetch: refetchHealth,
-    isRefetching: healthRefetching,
-  } = useQuery<HealthStatus>({
+  const { data: health } = useQuery<HealthStatus>({
     queryKey: ['system', 'health'],
-    queryFn: () => apiClient.get<HealthStatus>('/api/v1/health'),
-    refetchInterval: 30000,
+    queryFn: () => apiClient.get<HealthStatus>('/api/v1/health/ready'),
+    retry: false,
   })
 
-  // Demo Tasks Query
-  const { data: tasksData, isLoading: tasksLoading } = useQuery<{
-    tasks: DemoTask[]
-  }>({
-    queryKey: ['demo', 'tasks'],
-    queryFn: () => apiClient.get<{ tasks: DemoTask[] }>('/api/v1/tasks'),
-  })
+  const todayFormatted = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date())
 
-  // Dispatch Queue Job Mutation
-  const queueMutation = useMutation({
-    mutationFn: () =>
-      apiClient.post<{ status: string; message: string }>('/api/v1/queue-test'),
-    onSuccess: (data) => {
-      setQueueMessage(data.message)
-      setTimeout(() => setQueueMessage(null), 5000)
-    },
-    onError: (err: unknown) => {
-      if (err instanceof ApiError) {
-        setQueueMessage(`Error: ${err.message}`)
-      } else {
-        setQueueMessage('Failed to dispatch queue job.')
-      }
-    },
-  })
-
-  // Admin Gate Authorization Mutation
-  const adminCheckMutation = useMutation({
-    mutationFn: () =>
-      apiClient.get<{ message: string; user: string }>('/api/v1/admin-check'),
-    onSuccess: (data) => {
-      setAdminCheckResult({
-        success: true,
-        message: data.message,
-      })
-    },
-    onError: (err: unknown) => {
-      if (err instanceof ApiError) {
-        setAdminCheckResult({
-          success: false,
-          message: `${err.status} Forbidden: ${err.message}`,
-        })
-      } else {
-        setAdminCheckResult({
-          success: false,
-          message: 'Authorization check failed.',
-        })
-      }
-    },
-  })
+  const kpiCards = [
+    { label: 'Total Leads', icon: Users, helper: 'Awaiting /api/v1/dashboard' },
+    { label: 'Active Leads', icon: UserCheck, helper: 'Awaiting /api/v1/dashboard' },
+    { label: 'Active Campaigns', icon: Megaphone, helper: 'Awaiting /api/v1/dashboard' },
+    { label: 'Pending Follow-ups', icon: Clock, helper: 'Awaiting /api/v1/dashboard' },
+    { label: 'Replies Received', icon: Mail, helper: 'Awaiting /api/v1/dashboard' },
+    { label: 'Converted Leads', icon: BarChart3, helper: 'Awaiting /api/v1/dashboard' },
+  ]
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <Navbar />
+    <PageContainer
+      title={`Welcome back, ${user?.name || 'Operator'}`}
+      description={`${todayFormatted} — Sourcerade CRM pipeline, replies, and delivery workspace.`}
+      actions={
+        <>
+          <Link to="/leads?action=create">
+            <Button size="sm">
+              <Plus className="h-4 w-4" />
+              Add Lead
+            </Button>
+          </Link>
+          <Link to="/campaigns?action=create">
+            <Button variant="outline" size="sm">
+              <Megaphone className="h-4 w-4" />
+              Create Campaign
+            </Button>
+          </Link>
+        </>
+      }
+    >
+      <BackendPendingBanner
+        endpoint="GET /api/v1/dashboard"
+        description="Live KPI totals, stage distribution, and activity feeds require GET /api/v1/dashboard on the Laravel backend. Metrics remain empty until that endpoint is implemented."
+      />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
-        {/* Welcome Section */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 md:p-8 text-white shadow-md">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-xs">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-                Engineering Milestones 1, 2 & 3 Active
-              </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-                Welcome back, {user?.name}!
-              </h1>
-              <p className="text-sm md:text-base text-blue-100 max-w-2xl">
-                This full-stack template is verified with Laravel 13, React 19,
-                Sanctum SPA authentication, PostgreSQL, and Redis.
-              </p>
-            </div>
-
-            <div className="shrink-0 text-right">
-              <span className="block text-xs text-blue-200">Logged in as</span>
-              <span className="font-mono text-sm font-semibold">{user?.email}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Status and Action Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* System Health Card */}
-          <Card className="lg:col-span-1">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <div>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-blue-600" />
-                  System Health
-                </CardTitle>
-                <CardDescription>Live backend and service checks</CardDescription>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => refetchHealth()}
-                disabled={healthRefetching}
-                title="Refresh Health"
-                className="p-1 h-8 w-8"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${healthRefetching ? 'animate-spin' : ''}`}
-                />
-              </Button>
-            </CardHeader>
-            <CardContent className="space-y-4 pt-2">
-              {healthLoading ? (
-                <div className="flex items-center justify-center py-6 text-slate-400">
-                  <Spinner size="md" />
-                </div>
-              ) : health ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-sm py-1 border-b border-slate-100">
-                    <span className="text-slate-500">API Status</span>
-                    <Badge variant={health.status === 'healthy' ? 'success' : 'destructive'}>
-                      {health.status}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between text-sm py-1 border-b border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
-                      <Database className="w-3.5 h-3.5 text-slate-400" />
-                      PostgreSQL
-                    </span>
-                    <Badge
-                      variant={
-                        health.services.database?.status === 'up'
-                          ? 'success'
-                          : 'destructive'
-                      }
-                    >
-                      {health.services.database?.status || 'unknown'}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between text-sm py-1 border-b border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
-                      <Zap className="w-3.5 h-3.5 text-slate-400" />
-                      Redis
-                    </span>
-                    <Badge
-                      variant={
-                        health.services.redis?.status === 'up'
-                          ? 'success'
-                          : health.services.redis?.status === 'skipped'
-                          ? 'secondary'
-                          : 'destructive'
-                      }
-                    >
-                      {health.services.redis?.status || 'skipped'}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
-                    <span>Laravel {health.version.laravel}</span>
-                    <span>Env: {health.environment}</span>
+      {/* KPI Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {kpiCards.map((kpi) => {
+          const Icon = kpi.icon
+          return (
+            <Card key={kpi.label}>
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-[var(--text-muted)]">{kpi.label}</span>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bg-accent-soft)] text-[#8B5CF6]">
+                    <Icon className="h-4 w-4" />
                   </div>
                 </div>
-              ) : (
-                <p className="text-sm text-red-500">Health check unavailable</p>
-              )}
-            </CardContent>
-          </Card>
+                <p className="mt-3 text-2xl font-bold text-[var(--text-main)]">—</p>
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">{kpi.helper}</p>
+              </CardContent>
+            </Card>
+          )
+        })}
+      </div>
 
-          {/* Queue Verification Card */}
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Server className="w-4 h-4 text-indigo-600" />
-                Queue & Background Jobs
-              </CardTitle>
-              <CardDescription>
-                Verify asynchronous Redis queue workers
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 pt-2">
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Dispatch an example job (<code>ProcessExampleJob</code>) to the
-                Redis queue. The worker process processes it asynchronously.
-              </p>
-
-              {queueMessage && (
-                <Alert variant="info" className="text-xs p-3">
-                  {queueMessage}
-                </Alert>
-              )}
-
-              <Button
-                variant="default"
-                size="sm"
-                className="w-full"
-                isLoading={queueMutation.isPending}
-                onClick={() => queueMutation.mutate()}
-              >
-                <PlayCircle className="w-4 h-4 mr-2" />
-                Dispatch Test Job to Queue
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Authorization Check Card */}
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Shield className="w-4 h-4 text-emerald-600" />
-                Laravel Gate Authorization
-              </CardTitle>
-              <CardDescription>
-                Verify native policies and gate enforcement
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 pt-2">
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Tests <code>Gate::authorize('view-admin-dashboard')</code>.
-                Allows <code>admin@thinkcode.dev</code> or <code>*@thinkcode.dev</code> emails; rejects others with 403.
-              </p>
-
-              {adminCheckResult && (
-                <Alert
-                  variant={adminCheckResult.success ? 'success' : 'destructive'}
-                  className="text-xs p-3"
-                >
-                  {adminCheckResult.message}
-                </Alert>
-              )}
-
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full"
-                isLoading={adminCheckMutation.isPending}
-                onClick={() => adminCheckMutation.mutate()}
-              >
-                <Shield className="w-4 h-4 mr-2" />
-                Check Admin Permission
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Demo Tasks Section */}
-        <Card>
+      {/* Analytics & Pipeline Overview */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ListTodo className="w-4 h-4 text-blue-600" />
-              Template Roadmap & Demonstration Tasks
-            </CardTitle>
+            <CardTitle>Pipeline Stage Distribution</CardTitle>
             <CardDescription>
-              Retrieved from protected API endpoint <code>GET /api/v1/tasks</code>
+              12-stage recruitment pipeline defined in the Sourcerade schema
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {tasksLoading ? (
-              <div className="flex justify-center py-6 text-slate-400">
-                <Spinner size="md" />
-              </div>
-            ) : tasksData?.tasks && tasksData.tasks.length > 0 ? (
-              <div className="divide-y divide-slate-100">
-                {tasksData.tasks.map((task) => (
-                  <div
-                    key={task.id}
-                    className="py-3 flex items-center justify-between text-sm"
-                  >
-                    <div className="space-y-0.5">
-                      <p className="font-medium text-slate-800">{task.title}</p>
-                      <p className="text-xs text-slate-400">
-                        Assigned to: {task.assigned_to}
-                      </p>
-                    </div>
-                    <Badge
-                      variant={
-                        task.status === 'completed'
-                          ? 'success'
-                          : task.status === 'in_progress'
-                          ? 'warning'
-                          : 'secondary'
-                      }
-                    >
-                      {task.status.replace('_', ' ')}
-                    </Badge>
+            <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+              {LEAD_STAGES.map((stage) => (
+                <div
+                  key={stage.value}
+                  className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-[var(--text-muted)]">
+                      {stage.position}.
+                    </span>
+                    <span className="text-sm font-medium text-[var(--text-main)]">
+                      {stage.label}
+                    </span>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-slate-400">No tasks found</p>
-            )}
+                  <Badge variant={stage.isActive ? 'default' : 'secondary'}>—</Badge>
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
-      </main>
-    </div>
+
+        {/* Quick Actions & Live Backend Health */}
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Quick Actions</CardTitle>
+              <CardDescription>Jump directly to core CRM workflows</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Link
+                to="/leads?action=create"
+                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3 py-2.5 text-sm font-medium hover:bg-[var(--bg-subtle)]"
+              >
+                <span className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-[#8B5CF6]" />
+                  Add Lead
+                </span>
+                <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" />
+              </Link>
+              <Link
+                to="/campaigns?action=create"
+                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3 py-2.5 text-sm font-medium hover:bg-[var(--bg-subtle)]"
+              >
+                <span className="flex items-center gap-2">
+                  <Megaphone className="h-4 w-4 text-[#8B5CF6]" />
+                  Create Campaign
+                </span>
+                <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" />
+              </Link>
+              <Link
+                to="/templates?action=create"
+                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3 py-2.5 text-sm font-medium hover:bg-[var(--bg-subtle)]"
+              >
+                <span className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-[#8B5CF6]" />
+                  Create Template
+                </span>
+                <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" />
+              </Link>
+              <Link
+                to="/activities"
+                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] px-3 py-2.5 text-sm font-medium hover:bg-[var(--bg-subtle)]"
+              >
+                <span className="flex items-center gap-2">
+                  <ActivityIcon className="h-4 w-4 text-[#8B5CF6]" />
+                  View Follow-ups
+                </span>
+                <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" />
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Backend Connectivity</CardTitle>
+              <CardDescription>Live status from /api/v1/health/ready</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-muted)]">API Status</span>
+                <Badge variant={health?.status === 'healthy' ? 'success' : 'secondary'}>
+                  {health?.status || 'Checking...'}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-muted)]">Database</span>
+                <Badge
+                  variant={health?.services?.database?.status === 'up' ? 'success' : 'secondary'}
+                >
+                  {health?.services?.database?.status || '—'}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-muted)]">Redis Queue</span>
+                <Badge variant={health?.services?.redis?.status === 'up' ? 'success' : 'secondary'}>
+                  {health?.services?.redis?.status || '—'}
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Recent Activity & Replies */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Lead Activities</CardTitle>
+            <CardDescription>Timeline events across active prospects</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-[var(--text-muted)]">
+              No activity data available until <code className="font-mono">GET /api/v1/dashboard</code>{' '}
+              or <code className="font-mono">GET /api/v1/leads</code> is implemented.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Replies &amp; Upcoming Follow-ups</CardTitle>
+            <CardDescription>Unacknowledged replies and overdue next actions</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-[var(--text-muted)]">
+              No reply data available until <code className="font-mono">GET /api/v1/replies</code> is
+              implemented.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </PageContainer>
   )
 }

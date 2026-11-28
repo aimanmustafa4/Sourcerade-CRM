@@ -9,9 +9,9 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <Spinner size="lg" className="text-blue-600" />
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)]">
+        <div className="flex flex-col items-center gap-3 text-[var(--text-muted)]">
+          <Spinner size="lg" className="text-[#8B5CF6]" />
           <p className="text-sm font-medium">Verifying session...</p>
         </div>
       </div>

@@ -25,11 +25,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer'
 
     const variantClasses = {
-      default: 'bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-500',
-      secondary: 'bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:ring-slate-400',
-      outline: 'border border-slate-300 bg-transparent hover:bg-slate-50 focus-visible:ring-slate-400 text-slate-700',
+      default:
+        'bg-[#8B5CF6] text-white hover:bg-[#7C3AED] active:bg-[#6D28D9] focus-visible:ring-[#8B5CF6]',
+      secondary:
+        'bg-[var(--bg-subtle)] text-[var(--text-main)] hover:opacity-90 focus-visible:ring-[#8B5CF6]',
+      outline:
+        'border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] focus-visible:ring-[#8B5CF6] text-[var(--text-main)]',
       destructive: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500',
-      ghost: 'bg-transparent hover:bg-slate-100 text-slate-700 focus-visible:ring-slate-400',
+      ghost:
+        'bg-transparent hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:ring-[#8B5CF6]',
     }
 
     const sizeClasses = {
@@ -53,4 +57,3 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 )
 
 Button.displayName = 'Button'
-

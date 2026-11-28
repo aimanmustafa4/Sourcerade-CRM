@@ -15,27 +15,26 @@ export function Alert({
   ...props
 }: AlertProps) {
   const icons = {
-    info: <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />,
+    info: <Info className="w-5 h-5 text-[#8B5CF6] shrink-0 mt-0.5" />,
     success: <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />,
     warning: <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />,
     destructive: <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />,
   }
 
   const variantStyles = {
-    info: 'bg-blue-50 border-blue-200 text-blue-900',
-    success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-    warning: 'bg-amber-50 border-amber-200 text-amber-900',
-    destructive: 'bg-red-50 border-red-200 text-red-900',
+    info: 'bg-[#F5F3FF] border-[#DDD6FE] text-[#4C1D95] dark:bg-violet-500/10 dark:border-violet-500/30 dark:text-violet-200',
+    success:
+      'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-200',
+    warning:
+      'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-200',
+    destructive:
+      'bg-red-50 border-red-200 text-red-900 dark:bg-red-500/10 dark:border-red-500/30 dark:text-red-200',
   }
 
   return (
     <div
       role="alert"
-      className={cn(
-        'flex gap-3 rounded-lg border p-4 text-sm',
-        variantStyles[variant],
-        className
-      )}
+      className={cn('flex gap-3 rounded-lg border p-4 text-sm', variantStyles[variant], className)}
       {...props}
     >
       {icons[variant]}
@@ -46,4 +45,3 @@ export function Alert({
     </div>
   )
 }
-
