@@ -170,3 +170,47 @@ export interface SettingItem {
   value: string | null
   updated_at: string | null
 }
+
+export interface SettingsMap {
+  notification_email: string | null
+  form_url: string | null
+  wise_link: string | null
+  smtp_from_address: string | null
+}
+
+export interface PaginationMeta {
+  current_page: number
+  last_page: number
+  per_page: number
+  total: number
+}
+
+export interface PaginatedResponse<T> {
+  data: T[]
+  meta: PaginationMeta
+}
+
+export interface DashboardStageCount {
+  stage: LeadStage
+  label: string
+  position: number
+  is_active: boolean
+  count: number
+}
+
+export interface DashboardResponse {
+  kpis: {
+    total_leads: number
+    active_leads: number
+    active_campaigns: number
+    pending_follow_ups: number
+    replies_received: number
+    unacknowledged_replies: number
+    converted_leads: number
+  }
+  stage_distribution: DashboardStageCount[]
+  recent_activities: Activity[]
+  recent_leads: Lead[]
+  recent_replies: Reply[]
+  upcoming_follow_ups: Lead[]
+}

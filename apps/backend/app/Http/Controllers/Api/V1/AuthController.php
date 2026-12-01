@@ -30,6 +30,13 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
+        if (! $user->is_active) {
+            Auth::guard('web')->logout();
+            throw ValidationException::withMessages([
+                'email' => ['Your account has been deactivated.'],
+            ]);
+        }
+
         // Regenerate session for SPA cookie auth
         if ($request->hasSession()) {
             $request->session()->regenerate();
